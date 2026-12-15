@@ -1,7 +1,7 @@
 export const defaults = { search:'', state:'', category:'', governmentLevel:'', sorting:'name asc', page:1 }
 export const changeFilter = (filters,key,value) => ({...filters,[key]:value,page:1})
 export function query({sorting,page,search,state,category,governmentLevel}) {
-  const [sort,order] = sorting.split(' ')
+  const [sort,order] = (sorting || '').split(' ')
   return new URLSearchParams(Object.entries({page,limit:12,sort,order,search:search.trim(),state,category,governmentLevel}).filter(([,v])=>v)).toString()
 }
 export const missing = 'Information not available. Please check the official government website.'
@@ -12,10 +12,19 @@ export function area(s,states) {
     : s.governmentLevel==='central' && Array.isArray(s.applicableStates) ? 'Nationwide scope · local conditions may apply' : 'Area unknown'
 }
 export function safe(value) {
-  if(typeof value!=='string'||!/^https?:\/\/[^/?#]/i.test(value)||/[\s\\]/u.test(value)||[...value].some(c=>c.charCodeAt(0)<32)) return null
+  if (typeof value !== 'string') return null
+  const input = value.trim()
+  // Keep authority and hostname validation aligned with GovernmentScheme.parseWebUrl.
+  const authority = /^https?:\/\/([^/?#:@%]+)(?::\d+)?(?=[/?#]|$)/i.exec(input)
+  if (!authority || /[\s\\]/u.test(input) ||
+      [...input].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return null
   try {
-    const u=new URL(value)
-    return u.hostname.includes('.')&&!u.username&&!u.password ? u.href : null
+    const url = new URL(input)
+    const host = url.hostname.replace(/\.$/, '')
+    if (url.username || url.password || !host.includes('.') || host.length > 253 ||
+        !host.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return null
+    if (/^[\d.]+$/.test(host) && authority[1] !== host) return null
+    return url.href
   } catch { return null }
 }
 export const portal = s => safe(s.applicationUrl)

@@ -38,3 +38,36 @@ test('empty catalog distinct from filtered miss',()=>{
  assert.equal(emptyKind(0,f),'catalog')
  assert.equal(emptyKind(3,f),'filtered')
 })
+
+test('web links match backend validation and preserve path, query and fragment', () => {
+    const valid = [
+        "https://fixture.example.gov.in",
+        "http://fixture.example.nic.in/path?x=a%20b#section",
+        "https://fixture.example.test:8443/path?q=one/two#part",
+        "  https://fixture.example.test/path  ",
+    ];
+    const invalid = [
+        "https:///fixture.example.gov.in",
+        "https:/fixture.example.gov.in",
+        "https\\:/fixture.example.gov.in",
+        "https://",
+        "https://?host=fixture.example.gov.in",
+        "//fixture.example.gov.in",
+        "/path",
+        "javascript:alert(1)",
+        "data:text/html,test",
+        "https://user:pass@fixture.example.gov.in",
+        "https://@fixture.example.gov.in",
+        "https://fixture..example.gov.in",
+        "https://-fixture.example.gov.in",
+        "https://fixture.example.gov.in:",
+        "https://%66ixture.example.gov.in",
+        "https://127.1/",
+        "https://fixture.example.gov.in/path\u0000suffix",
+    ];
+    for (const url of valid) {
+        assert.equal(safe(url), new URL(url.trim()).href);
+        assert.equal(portal({applicationUrl:url}), new URL(url.trim()).href);
+    }
+    for (const url of invalid) assert.equal(safe(url), null, JSON.stringify(url));
+});

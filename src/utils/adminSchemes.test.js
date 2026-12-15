@@ -173,3 +173,20 @@ test('errors preserve API messages and provide fallback', () => {
     }
   }), /temporarily/);
 });
+
+test('admin form and verification use the same scheme link rules', () => {
+    const valid = 'http://fixture.example.nic.in/path?x=a%20b#section';
+    const malformed = 'https:///fixture.example.gov.in';
+    assert.deepEqual(build({officialWebsite:valid, applicationUrl:valid, sourceUrls:[valid]}).errors, {});
+    const {errors} = build({officialWebsite:malformed, applicationUrl:malformed, sourceUrls:[malformed]});
+    assert.deepEqual(Object.keys(errors), ['officialWebsite', 'applicationUrl', 'sourceUrls']);
+    assert.equal(canPublish({...s, sourceUrls:[valid]}, true), true);
+    for (const url of [
+        "https://fixture.gov.in.example.test",
+        "https://fixture-gov.in",
+        "https://fixture.example.test/path?source=gov.in",
+        "https:///fixture.example.gov.in",
+    ]) {
+        assert.equal(canPublish({...s, sourceUrls:[url]}, true), false);
+    }
+});

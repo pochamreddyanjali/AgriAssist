@@ -27,13 +27,20 @@ const stateList = () => list({
 }, 36);
 
 function parseWebUrl(value) {
-    if (typeof value !== "string" || !/^https?:\/\//i.test(value) ||
-        /[\s\\]/u.test(value)) return null;
+    if (typeof value !== "string") return null;
+    const input = value.trim();
+    // Match the scheme catalog's URL rules before WHATWG URL can repair the authority.
+    const authority = /^https?:\/\/([^/?#:@%]+)(?::\d+)?(?=[/?#]|$)/i.exec(input);
+    if (!authority || /[\s\\]/u.test(input) ||
+        [...input].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return null;
     try {
-        const url = new URL(value);
-        return url.hostname.includes(".") && !url.username && !url.password
-            ? url
-            : null;
+        const url = new URL(input);
+        const host = url.hostname.replace(/\.$/, "");
+        if (url.username || url.password || !host.includes(".") || host.length > 253 ||
+            !host.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return null;
+        // Reject legacy IPv4 spellings that URL silently normalizes.
+        if (/^[\d.]+$/.test(host) && authority[1] !== host) return null;
+        return url;
     } catch {
         return null;
     }

@@ -7,9 +7,9 @@ test('tab switches preserve filters, reset page and use supported sorts', () => 
     ...defaults,
     search: 'a&b',
     page: 3
-  }, true);
-  assert.equal(directoryPath(true, f), '/bookmarks?page=1&limit=12&sort=savedAt&order=desc&search=a%26b');
-  assert.equal(directoryPath(false, tabFilters(f, false)), '?page=1&limit=12&sort=name&order=asc&search=a%26b');
+  }, 'saved');
+  assert.equal(directoryPath('saved', f), '/bookmarks?page=1&limit=12&sort=savedAt&order=desc&search=a%26b');
+  assert.equal(directoryPath('all', tabFilters(f, 'all')), '?page=1&limit=12&sort=name&order=asc&search=a%26b');
 });
 test('confirmed save and removal only', () => {
   assert.equal(confirmation({

@@ -35,3 +35,18 @@
 .gs-page .gs-bookmark { display:inline-flex; align-items:center; gap:6px; }
 .gs-page :is(.gs-tabs button,.gs-bookmark)[aria-pressed=false] { background:white; color:#19583f; border:1px solid currentColor; }
 .gs-page :is(.gs-tabs button,.gs-bookmark):hover:not(:disabled) { box-shadow:0 0 0 2px #748c80; }
+.gs-page .gs-profile-fields { border:0; padding:0; margin:0; min-width:0; }
+.gs-page .gs-profile-fields label { min-width:0; }
+
+.gs-page .gs-profile-overview { margin-bottom:16px; }
+.gs-page .gs-profile-overview dl { grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+.gs-page .gs-profile-overview dl div { background:#f3f6f2; padding:12px; }
+.gs-page .gs-profile-overview dd { font-size:1rem; }
+.gs-page .gs-refresh { margin-inline-start:8px; margin-block-start:8px; }
+.gs-page .gs-recommendation { margin-block:12px; padding:12px; border:1px solid #cfddd2; border-radius:12px; background:#f3f6f2; }
+.gs-page .gs-recommendation ul { margin-block:8px; padding-inline-start:1.25rem; }
+.gs-page .gs-recommendation summary { min-height:44px; padding-block:10px; cursor:pointer; font-weight:600; }
+.gs-page .gs-outcome { display:inline-block; padding:4px 9px; border-radius:8px; background:#e5ece7; color:#19392d; }
+.gs-page .gs-outcome.potential_match { background:#e5f2d7; color:#19583f; }
+.gs-page .gs-outcome.more_information_needed { background:#fff0cc; color:#634407; }
+.gs-page .gs-outcome.criteria_not_met { background:#f4e4df; color:#723b2e; }

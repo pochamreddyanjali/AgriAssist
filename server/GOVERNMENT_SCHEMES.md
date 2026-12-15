@@ -1,4 +1,4 @@
-# Government Schemes backend (GS 1–3 and GS 5.1)
+# AgriAssist Government Schemes
 
 The module is an authenticated information catalog for Indian farmers. It stores scheme information and links to external application portals. It does not collect application information or fetch any submitted URLs. GS 2 supplies five unverified reference records for later review.
 
@@ -138,3 +138,61 @@ The saved directory joins the caller's relationships to active, non-deleted sche
 The join and exact counts process the user's saved set, even for one page. The visibility check and upsert are separate operations, so concurrent withdrawal can leave a hidden relationship. Reads always reapply publication rules. Other tabs and publication changes require a fresh read. Tests simulate races and aggregation offline.
 
 For manual testing, save a published scheme from a card, check details and saved count, refresh and sign back in. Switch accounts to check isolation. Search within Saved, remove from details and check the empty state. Use isolated disposable fixtures for withdrawal, republication and multiple pages.
+
+## GS 4.2.2 farming profile
+
+The optional User.farmingProfile subdocument has no ID or fabricated defaults. It stores stateId from the existing scheme state options, totalLandholdingHectares as a finite non-negative number, and landOwnership as owner, tenant or both. Existing accounts need no migration.
+
+GET and PATCH /api/auth/farming-profile require the existing Bearer token and scope access to the authenticated account. Responses are private and use Cache-Control no-store. Login, JWTs and the general account profile exclude these answers. The Government Schemes dialog loads answers on open and keeps them in memory.
+
+Example PATCH body
+
+```json
+{"stateId":"IN-TS","landholding":{"amount":1,"unit":"Acre"},"landOwnership":"tenant"}
+```
+
+Both endpoints return the confirmed normalized profile.
+
+```json
+{"success":true,"farmingProfile":{"stateId":"IN-TS","totalLandholdingHectares":0.40468564224,"landOwnership":"tenant"}}
+```
+
+Omitted fields retain their values. Set any request field to null to clear it. Zero is valid. An empty profile returns farmingProfile as an empty object. Unknown keys and malformed values return 400. Unauthenticated or vanished accounts return 401. Storage failures return a generic 503.
+
+The server multiplies numeric inputs by 1 for Hectare, 0.40468564224 for Acre, and 0.0040468564224 for Cent without extra rounding. It rejects negative, non-finite, unsupported and unrepresentable inputs. Field-level changes use atomic updates.
+
+The profile is self-declared. Cultivated crop area cannot establish total agricultural landholding. A generic total cannot establish family-owned or tenure-specific landholding. A single selected state covers one agricultural location and may omit other states in multi-state operations. Farmer categories are deferred. The rule-based recommendation API and Recommended for You view are implemented. Consult official sources to establish scheme eligibility.
+
+## GS 4.2.3.1 recommendations
+
+GET /api/schemes/recommendations uses the existing Bearer authentication and private, no-store caching policy. It reads only the authenticated account's three farming profile fields and active crop names, stages and statuses. It shares the farmer publication filter and public projection, so only active, non-deleted schemes can appear, including for admins. It performs one batched bookmark lookup for the returned page. It makes no writes.
+
+The endpoint accepts search, state, category, governmentLevel, sort, order, page and limit under the list contract above. The state query is a browsing filter on catalog geography. Evaluation always uses the authenticated farmer's declared state. The optional outcome query accepts potential_match, more_information_needed or criteria_not_met. Each returned scheme includes bookmarked and a recommendation object with outcome, criteria, missingFarmerInformation, missingSchemeInformation and unresolvedCriteria. Each criterion has a key, status and explanation, and may have an issue of farmer, scheme, ambiguous or unsupported. Criterion statuses are matched, not_matched, unknown and not_applicable. The response contains success, schemes, a guidance notice and pagination with page, limit, total and totalPages.
+
+The evaluator applies catalog and nested state restrictions together. A known mandatory failure takes precedence. An unresolved recorded criterion or insufficient structured evidence yields more_information_needed. A potential_match requires substantive affirmative evidence and resolution of all recorded applicable criteria. Nationwide scope, empty rules and an explicit no_requirement provide no affirmative evidence on their own. Omitted optional rules do not invent mandatory conditions. Missing farmer information describes answers or crop records the user can supply. Scheme gaps and ambiguous or unsupported comparisons are separate so the client can direct farmers to official information.
+
+Crop names use Unicode NFKC, trimming, collapsed internal whitespace and case-insensitive whole-name equality. Duplicate names contribute once. Sowing through maturity can support a crop match. Planned crops and land preparation require confirmation of current cultivation. A missing crop match is inconclusive because records can be incomplete. Ownership compares the declared relationship, including both for a simple owner or tenant rule. Category rules remain unsupported. Legal prose does not feed the evaluator.
+
+The current schema does not encode the landholding basis. Every recorded min or max is unresolved for the generic self-declared total, including zero, exact threshold values and mixed tenure. The evaluator preserves zero as a supplied value and treats invalid historical numbers as unavailable. Inclusive threshold comparisons need an explicit compatible definition in a future schema. Recommendations are informational and do not establish official eligibility or current application availability.
+
+Default order is potential matches, unresolved schemes, then known nonmatches, with name ascending and ID ascending within each group. An explicit sort or order takes precedence and uses the same direction for the ID tie-breaker. Outcomes are evaluated and filtered before totals and page slicing. The server reads and evaluates the full matching published candidate set on each request. CPU and memory grow with the candidate set and active crop inventory. This is intended for the small current catalog and has no silent processing cutoff.
+
+If the live PM-KISAN record has nationwide coverage and lacks structured eligibility rules, it returns more_information_needed with a scheme-information gap. If reviewed rules are present, they determine the outcome using the same conservative logic. No live record inspection is needed for this contract.
+
+## GS 4.2.3.2 Recommended for You
+
+Government Schemes offers All Schemes, Saved Schemes and Recommended for You on the same page. The recommended view uses GET /api/schemes/recommendations and GET /api/auth/farming-profile with the active Bearer session. The global publication summary stays separate from the filtered recommendation total.
+
+Search retains its 300 ms debounce. Switching directories preserves shared search, state, category and government level filters and resets page, sort and outcome. Recommendations default to server priority until a supported sort is selected. Outcome filtering and pagination run on the server. Superseded reads are cancelled, and a session change clears private view state.
+
+The page displays the server's Potential Match, More Information Needed and Criteria Not Met outcomes. All recorded failures remain visible. Additional reasons can be expanded. Missing profile answers can open the existing profile dialog. Missing scheme information and unresolved comparisons point to official guidance, and crop gaps can link to Crop Management. A potential match is informational. Confirm official eligibility and current application availability with the scheme authority.
+
+The overview shows self-declared answers, hectares including zero, and Not provided for missing values. A confirmed profile save refreshes the overview and recommendation results, returning to page one with the same filters. Failed saves retain the form and prior results. Reopening the recommended view or choosing Refresh recommendations fetches a fresh evaluation after crop edits. All views use the same bookmark operations and saved count.
+
+For manual testing, compare the three views, try each outcome filter and switch between default priority and an explicit sort. Save and clear profile values, check the refresh and save a bookmark from a recommendation before checking Saved Schemes. After editing crops, return to Recommendations or use Refresh recommendations. Verify keyboard focus, expandable reasons and mobile layout. Use signed-out or isolated test sessions for expiry, error and account-switch checks. If PM-KISAN has insufficient structured rules, More Information Needed is expected.
+
+## GS 6 audit and GS 6.1 follow-up
+
+The GS 6 audit found the module ready for development-phase closure with documented limitations. GS 6.1 aligns admin input and frontend rendering with backend link validation. Scheme links require absolute HTTP or HTTPS with a valid dotted hostname and no embedded credentials. Verification additionally requires a source whose hostname ends in .gov.in or .nic.in. Older malformed links may be hidden in the UI and can prevent future saves until an administrator corrects them.
+
+PM-KISAN is published in the current deployment according to project status. The remaining four schemes are unverified and their publication is deferred. The checked-in seed records retain their initial unverified status. Production index provisioning, deployment configuration and live browser and database checks remain outside the isolated audit. Confirm the unique scheme slug and bookmark indexes, intended CORS settings and deployment smoke checks before production sign-off.

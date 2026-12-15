@@ -7,6 +7,7 @@ const {
 } = require("../controllers/authController");
 
 const protect = require("../middleware/authMiddleware");
+const { getFarmingProfile, updateFarmingProfile } = require("../controllers/farmingProfileController");
 
 const router = express.Router();
 
@@ -35,5 +36,12 @@ router.get("/profile", protect, (req, res) => {
     });
 
 });
+
+const privateProfile = (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+};
+router.get("/farming-profile", privateProfile, protect, getFarmingProfile);
+router.patch("/farming-profile", privateProfile, protect, updateFarmingProfile);
 
 module.exports = router;

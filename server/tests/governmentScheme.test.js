@@ -200,7 +200,8 @@ test("router uses Bearer protection, exposes directory and bookmark routes and e
     assert.equal((await request(protect)).statusCode, 401);
     assert.deepEqual(router.stack.filter(l=>l.route).map(({ route }) => [route.path, Object.keys(route.methods)]), [
         ["/", ["get"]], ["/categories", ["get"]], ["/states", ["get"]],
-        ["/summary", ["get"]], ["/bookmarks",["get"]], ["/:id/bookmark",["post"]], ["/:id/bookmark",["delete"]], ["/:id", ["get"]],
+        ["/summary", ["get"]], ["/bookmarks",["get"]], ["/recommendations", ["get"]],
+        ["/:id/bookmark",["post"]], ["/:id/bookmark",["delete"]], ["/:id", ["get"]],
     ]);
     const states = (await request(farmer.getSchemeStates)).body.states;
     assert.equal(states.length, 36);
@@ -329,4 +330,66 @@ test("partial matches intersect state and other filters before sorting and pagin
     assert.equal(result.body.pagination.total,1);
     assert.equal(result.body.schemes[0].status,"unverified");
     assert.equal((await adminRequest(admin.adminListSchemes,{query:{search:{$ne:null}}})).statusCode,400);
+});
+
+test("scheme URL fields accept absolute web links and reject ambiguous inputs", async () => {
+    const valid = [
+        "https://fixture.example.gov.in",
+        "http://fixture.example.nic.in/path?x=a%20b#section",
+        "https://fixture.example.test:8443/path?q=one/two#part",
+        "  https://fixture.example.test/path  ",
+    ];
+    const invalid = [
+        "https:///fixture.example.gov.in",
+        "https:/fixture.example.gov.in",
+        "https\\:/fixture.example.gov.in",
+        "https://",
+        "https://?host=fixture.example.gov.in",
+        "//fixture.example.gov.in",
+        "/path",
+        "javascript:alert(1)",
+        "data:text/html,test",
+        "https://user:pass@fixture.example.gov.in",
+        "https://@fixture.example.gov.in",
+        "https://fixture..example.gov.in",
+        "https://-fixture.example.gov.in",
+        "https://fixture.example.gov.in:",
+        "https://%66ixture.example.gov.in",
+        "https://127.1/",
+        "https://fixture.example.gov.in/path\u0000suffix",
+    ];
+    for (const url of valid) {
+        const scheme = new Scheme({ ...fixture, officialWebsite: url, applicationUrl: url, sourceUrls: [url] });
+        await scheme.validate();
+        assert.equal(scheme.officialWebsite, url.trim());
+    }
+    for (const url of invalid) {
+        const scheme = new Scheme({ ...fixture, officialWebsite: url, applicationUrl: url, sourceUrls: [url] });
+        await assert.rejects(scheme.validate(), error => {
+            for (const field of ["officialWebsite", "applicationUrl", "sourceUrls.0"]) {
+                assert.ok(error.errors[field], field + " accepted " + JSON.stringify(url));
+            }
+            return true;
+        });
+    }
+});
+
+test("publication requires a valid governmental hostname, not a similar string", async () => {
+    for (const url of [
+        "https://fixture.example.gov.in",
+        "http://fixture.example.nic.in/path?x=a%20b#section",
+    ]) {
+        await new Scheme({ ...fixture, ...verified, sourceUrls: [url] }).validate();
+    }
+    for (const url of [
+        "https://fixture.gov.in.example.test",
+        "https://fixture-gov.in",
+        "https://fixture.example.test/path?source=gov.in",
+        "https:///fixture.example.gov.in",
+    ]) {
+        await assert.rejects(
+            new Scheme({ ...fixture, ...verified, sourceUrls: [url] }).validate(),
+            error => Boolean(error.errors.status),
+        );
+    }
 });
