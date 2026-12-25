@@ -20,6 +20,9 @@ const revenueRoutes = require("./routes/revenueRoutes");
 const financeRoutes = require("./routes/financeRoutes");
 const cropRoutes = require("./routes/cropRoutes");
 const farmingActivityRoutes = require("./routes/farmingActivityRoutes");
+const reminderRoutes = require("./routes/reminderRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const governmentSchemeRoutes = require("./routes/governmentSchemeRoutes");
 
 // ===============================
 // Connect Database
@@ -72,6 +75,10 @@ app.use("/api/revenues", revenueRoutes);
 app.use("/api/finance", financeRoutes);
 app.use("/api/crops", cropRoutes);
 app.use("/api/activities", farmingActivityRoutes);
+app.use("/api/reminders", reminderRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/schemes", governmentSchemeRoutes);
+app.use("/api/admin/schemes", require("./routes/governmentSchemeAdminRoutes"));
 
 // ===============================
 // Handle Invalid Routes

@@ -1,62 +1,27 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const protect = async (req, res, next) => {
+module.exports = async function protect(req, res, next) {
+    const deny = () => res.status(401).json({ success: false, message: "Invalid or expired authentication" });
+    const token = /^Bearer +([^\s]+)$/i.exec(req.headers?.authorization || "")?.[1];
+    if (!token) return deny();
+    let claims;
+    try {
+        claims = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    } catch {
+        return deny();
+    }
+    if (typeof claims.id !== "string" || !/^[a-f\d]{24}$/i.test(claims.id) ||
+        !Number.isFinite(claims.exp)) return deny();
 
     try {
-
-        let token;
-
-        // Check Authorization Header
-        if (
-            req.headers.authorization &&
-            req.headers.authorization.startsWith("Bearer")
-        ) {
-
-            token = req.headers.authorization.split(" ")[1];
-
-        }
-
-        // No Token
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Access Denied. No Token Provided.",
-            });
-        }
-
-        // Verify JWT
-        const decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
-
-        // Find User
-        const user = await User.findById(decoded.id).select("-password");
-
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "User Not Found",
-            });
-        }
-
-        // Store logged-in user
-        req.user = user;
-
-        next();
-
-    } catch (error) {
-
-        console.error(error);
-
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or Expired Token",
-        });
-
+        const user = await User.findById(claims.id).select("name email phone role isVerified deletedAt createdAt updatedAt").lean();
+        if (!user || user.isVerified === false || user.deletedAt != null ||
+            (user.role === "Admin" && user.isVerified !== true)) return deny();
+        // Preserve the id virtual used by existing modules with a lean projection.
+        req.user = { ...user, id: String(user._id) };
+    } catch {
+        return res.status(503).json({ success: false, message: "Account check unavailable" });
     }
-
+    next();
 };
-
-module.exports = protect;

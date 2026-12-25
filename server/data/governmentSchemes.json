@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Pradhan Mantri Kisan Samman Nidhi",
+    "shortName": "PM-KISAN",
+    "slug": "pm-kisan",
+    "category": "income_support",
+    "description": "Income support for eligible landholding farmer families.",
+    "governmentLevel": "central",
+    "applicableStates": [],
+    "officialWebsite": "https://pmkisan.gov.in/",
+    "sourceUrls": [
+      "https://pmkisan.gov.in/"
+    ],
+    "status": "unverified"
+  },
+  {
+    "name": "PM Fasal Bima Yojana",
+    "shortName": "PMFBY",
+    "slug": "pmfby",
+    "category": "crop_insurance",
+    "description": "Insurance protection against covered crop losses.",
+    "governmentLevel": "central",
+    "applicableStates": [],
+    "eligibility": [
+      "Eligibility depends on notified crops, locations and seasons."
+    ],
+    "officialWebsite": "https://pmfby.gov.in/",
+    "sourceUrls": [
+      "https://pmfby.gov.in/"
+    ],
+    "status": "unverified"
+  },
+  {
+    "name": "Kisan Credit Card",
+    "shortName": "KCC",
+    "slug": "kisan-credit-card",
+    "category": "agricultural_credit",
+    "description": "Access to institutional agricultural credit.",
+    "governmentLevel": "central",
+    "applicableStates": [],
+    "officialWebsite": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2238004&lang=1&reg=3",
+    "sourceUrls": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2238004&lang=1&reg=3"
+    ],
+    "status": "unverified"
+  },
+  {
+    "name": "Rythu Bharosa",
+    "slug": "rythu-bharosa",
+    "category": "income_support",
+    "description": "Agricultural investment assistance.",
+    "governmentLevel": "state",
+    "applicableStates": [
+      "IN-TS"
+    ],
+    "officialWebsite": "https://rythubharosa.telangana.gov.in/",
+    "sourceUrls": [
+      "https://rythubharosa.telangana.gov.in/"
+    ],
+    "status": "unverified"
+  },
+  {
+    "name": "Rythu Bima",
+    "slug": "rythu-bima",
+    "category": "other",
+    "description": "Life insurance support for eligible farmers.",
+    "governmentLevel": "state",
+    "applicableStates": [
+      "IN-TS"
+    ],
+    "officialWebsite": "https://agri.telangana.gov.in/",
+    "sourceUrls": [
+      "https://agri.telangana.gov.in/"
+    ],
+    "status": "unverified"
+  }
+]

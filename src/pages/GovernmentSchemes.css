@@ -1,0 +1,52 @@
+.gs-page { background:#f3f6f2; color:#19392d; color-scheme:light; padding:clamp(16px,4vw,48px); text-align:left; min-height:100vh; font: 1rem/1.55 "DM Sans",system-ui,sans-serif; overflow-wrap:anywhere }
+.gs-page,.gs-page * {box-sizing:border-box}
+.gs-page header {background:repeating-radial-gradient(ellipse at 110% 140%,transparent 0 21px,#ffffff0a 22px 23px),linear-gradient(105deg,#123e31,#246448);color:white;border-radius:20px;padding:clamp(20px,4vw,42px)}
+.gs-page :is(h1,h2,h3){color:inherit;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.gs-page h1{font-size:clamp(2rem,5vw,3.3rem);margin:.25em 0}
+.gs-page header small{letter-spacing:.13em;color:#dbefaa}
+.gs-page p{margin:.55em 0}
+.gs-page h2{margin:1em 0 .65em}
+.gs-page dl,.gs-grid,.gs-fields{display:grid;gap:14px}
+.gs-page dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gs-page dl div,.gs-panel{background:white;border:1px solid #cfddd2;border-radius:16px;padding:clamp(16px,2vw,26px)}
+.gs-page dl div:first-child,.gs-page aside{background:#e5f2d7}
+.gs-page dd{font-size:1.8rem;font-weight:bold;margin:0}
+.gs-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:16px 0}
+.gs-panel h2{margin-top:0}
+.gs-page label{font-weight:600}
+.gs-page :is(select,input,button){font:inherit;border-radius:9px;padding:8px 12px;min-height:44px}
+.gs-page :is(select,input){display:block;width:100%;margin-top:5px;background:#fff;color:inherit;border:1px solid #748c80}
+.gs-page button{background:#19583f;color:white;border:0;cursor:pointer}
+.gs-page button:disabled{background:#dee6df;color:#526158;cursor:default}
+.gs-page a{display:inline-flex;align-items:center;min-height:44px;color:#19583f;text-decoration:underline;text-underline-offset:4px}
+.gs-page :focus-visible{outline:3px solid #a35200;outline-offset:3px}
+.gs-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.gs-page article{display:flex;flex-direction:column}
+.gs-page article small{color:#256046;font-weight:bold}
+.gs-page footer,.gs-page nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px;margin-top:auto}
+.gs-page nav{justify-content:center}
+.gs-empty{text-align:center;padding-block:36px}
+.gs-page dialog{width:min(92vw,640px);max-height:85dvh;overscroll-behavior:contain;background:white;color:inherit;padding:24px;border:none;border-radius:18px}
+.gs-page dialog::backdrop{background:#10291fd1}
+.gs-page aside{padding:14px;border-radius:10px}
+@media(max-width:520px){.gs-page dl{gap:6px}.gs-page dl div{padding:9px}.gs-page dt{font-size:.9rem}}
+
+.gs-page .gs-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-block:16px; }
+.gs-page .gs-bookmark { display:inline-flex; align-items:center; gap:6px; }
+.gs-page :is(.gs-tabs button,.gs-bookmark)[aria-pressed=false] { background:white; color:#19583f; border:1px solid currentColor; }
+.gs-page :is(.gs-tabs button,.gs-bookmark):hover:not(:disabled) { box-shadow:0 0 0 2px #748c80; }
+.gs-page .gs-profile-fields { border:0; padding:0; margin:0; min-width:0; }
+.gs-page .gs-profile-fields label { min-width:0; }
+
+.gs-page .gs-profile-overview { margin-bottom:16px; }
+.gs-page .gs-profile-overview dl { grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); }
+.gs-page .gs-profile-overview dl div { background:#f3f6f2; padding:12px; }
+.gs-page .gs-profile-overview dd { font-size:1rem; }
+.gs-page .gs-refresh { margin-inline-start:8px; margin-block-start:8px; }
+.gs-page .gs-recommendation { margin-block:12px; padding:12px; border:1px solid #cfddd2; border-radius:12px; background:#f3f6f2; }
+.gs-page .gs-recommendation ul { margin-block:8px; padding-inline-start:1.25rem; }
+.gs-page .gs-recommendation summary { min-height:44px; padding-block:10px; cursor:pointer; font-weight:600; }
+.gs-page .gs-outcome { display:inline-block; padding:4px 9px; border-radius:8px; background:#e5ece7; color:#19392d; }
+.gs-page .gs-outcome.potential_match { background:#e5f2d7; color:#19583f; }
+.gs-page .gs-outcome.more_information_needed { background:#fff0cc; color:#634407; }
+.gs-page .gs-outcome.criteria_not_met { background:#f4e4df; color:#723b2e; }

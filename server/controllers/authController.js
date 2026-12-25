@@ -10,7 +10,7 @@ const { sendOTPEmail } = require("../utils/mailService");
 // Generate OTP
 // ===============================
 const generateOTP = () => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    return require("node:crypto").randomInt(100000, 1000000).toString();
 };
 
 // ===============================
@@ -22,7 +22,7 @@ const sendOTP = async (req, res) => {
 
         const { name, email, password, phone } = req.body;
 
-        if (!name || !email || !password) {
+        if (![name, email, password].every(v => typeof v === "string" && v.trim()) || (phone != null && typeof phone !== "string")) {
             return res.status(400).json({
                 success: false,
                 message: "Please fill all required fields",
@@ -67,9 +67,7 @@ const sendOTP = async (req, res) => {
             message: "OTP Sent Successfully",
         });
 
-    } catch (error) {
-
-        console.error(error);
+    } catch {
 
         return res.status(500).json({
             success: false,
@@ -89,7 +87,7 @@ const verifyOTP = async (req, res) => {
 
         const { email, otp } = req.body;
 
-        if (!email || !otp) {
+        if (typeof email !== "string" || !email.trim() || !["string", "number"].includes(typeof otp) || !/^[0-9]{6}$/.test(String(otp))) {
             return res.status(400).json({
                 success: false,
                 message: "Email and OTP are required",
@@ -101,7 +99,7 @@ const verifyOTP = async (req, res) => {
             otp,
         });
 
-        if (!otpRecord) {
+        if (!otpRecord || !(otpRecord.expiresAt > new Date())) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid or Expired OTP",
@@ -133,7 +131,7 @@ const verifyOTP = async (req, res) => {
             email: otpRecord.email,
             password: otpRecord.password,
             phone: otpRecord.phone,
-            role: otpRecord.role,
+            role: "Farmer",
             isVerified: true,
 
         });
@@ -150,9 +148,7 @@ const verifyOTP = async (req, res) => {
             message: "Registration Successful. Please Login.",
         });
 
-    } catch (error) {
-
-        console.error(error);
+    } catch {
 
         return res.status(500).json({
             success: false,
@@ -172,7 +168,7 @@ const login = async (req, res) => {
 
         const { email, password } = req.body;
 
-        if (!email || !password) {
+        if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Email and Password are required",
@@ -181,7 +177,7 @@ const login = async (req, res) => {
 
         const user = await User.findOne({ email });
 
-        if (!user) {
+        if (!user || user.isVerified === false || user.get("deletedAt") != null) {
             return res.status(400).json({
                 success: false,
                 message: "User not found",
@@ -235,9 +231,7 @@ const login = async (req, res) => {
 
         });
 
-    } catch (error) {
-
-        console.error(error);
+    } catch {
 
         return res.status(500).json({
             success: false,

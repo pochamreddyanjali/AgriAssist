@@ -1,7 +1,10 @@
+import { destination } from "../utils/adminAccess";
+import { API_BASE_URL } from "../config/api";
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import registerBg from "../assets/login.png";
+import { notifyAuthenticationChanged } from "../context/notificationAuth";
 
 function Login() {
   const navigate = useNavigate();
@@ -21,17 +24,18 @@ function Login() {
   const handleLogin = async () => {
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        API_BASE_URL + "/auth/login",
         formData,
       );
 
       localStorage.setItem("token", response.data.token);
 
       localStorage.setItem("user", JSON.stringify(response.data.user));
+      notifyAuthenticationChanged();
 
       alert(response.data.message);
 
-      navigate("/dashboard");
+      navigate(destination(response.data.user));
     } catch (error) {
       alert(error.response?.data?.message || "Login Failed");
     }

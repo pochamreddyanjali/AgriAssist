@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import "./Dashboard.css";
+import DashboardShell from "../components/DashboardShell";
+import { useAdminAccess } from "../context/useAdminAccess";
 
 function getUserName() {
   try {
@@ -14,38 +15,10 @@ function getUserName() {
 
 function Dashboard() {
   const userName = getUserName();
-  const today = new Date().toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
+  const { status } = useAdminAccess();
   return (
-    <div className="dash">
-      <div className="dash-inner">
-        <nav className="dash-nav" aria-label="Primary">
-          <div className="dash-brand">
-            <span className="dash-brand-mark" aria-hidden="true">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-            </span>
-            <span>AgriAssist</span>
-          </div>
-          <span className="dash-date">{today}</span>
-        </nav>
-
+    <DashboardShell>
+        {status === "allowed" && <Link className="dash-logout" to="/admin/dashboard">Admin Dashboard →</Link>}
         <header className="dash-hero">
           <div className="dash-hero-content">
             <span className="dash-pill">Smart Farming Hub</span>
@@ -292,10 +265,59 @@ function Dashboard() {
                 </svg>
               </span>
             </Link>
+
+            <Link to="/government-schemes" className="dash-card dash-card--finance">
+              <div className="dash-card-top"><span className="dash-card-icon" aria-hidden="true">🏛️</span></div>
+              <h3>Government Schemes</h3>
+              <p>Explore published farm support and check official guidance for your state.</p>
+              <span className="dash-card-cta">Browse schemes →</span>
+            </Link>
+            <Link to="/reminders" className="dash-card dash-card--finance">
+              <div className="dash-card-top">
+                <div className="dash-card-icon dash-card-icon--community">
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </div>
+                <span className="dash-card-badge">Schedule</span>
+              </div>
+              <h3>Reminders</h3>
+              <p>
+                Plan upcoming farm tasks, set recurring schedules, and keep a
+                history of completed work.
+              </p>
+              <span className="dash-card-cta">
+                View reminders
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
+            </Link>
           </div>
         </section>
-      </div>
-    </div>
+    </DashboardShell>
   );
 }
 

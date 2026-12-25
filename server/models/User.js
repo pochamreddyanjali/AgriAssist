@@ -1,7 +1,15 @@
 const mongoose = require("mongoose");
+const { stateIds, ownershipValues } = require("../utils/farmingProfile");
+
+const farmingProfileSchema = new mongoose.Schema({
+    stateId: {type: String, enum: stateIds},
+    totalLandholdingHectares: {type: Number, min: 0, validate: Number.isFinite},
+    landOwnership: {type: String, enum: ownershipValues},
+}, {_id: false});
 
 const userSchema = new mongoose.Schema(
     {
+        farmingProfile: {type: farmingProfileSchema, default: undefined},
         name: {
             type: String,
             required: true,

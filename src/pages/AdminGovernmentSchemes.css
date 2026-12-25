@@ -1,0 +1,14 @@
+.gs-page.ags { padding: 16px 0; }
+.ags fieldset { min-width:0; border:1px solid #cfddd2; border-radius:12px; padding:12px; }
+.ags form > fieldset { border:0; padding:0; }
+.ags-field, .ags dialog section { margin-block:18px; }
+.ags label { display:block; margin-top:12px; }
+.ags textarea { display:block; width:100%; min-height:80px; border:1px solid #748c80; border-radius:9px; padding:10px; font:inherit; color:inherit; background:white; }
+.ags input[type=checkbox] { display:inline-block; width:22px; min-height:22px; vertical-align:middle; }
+.ags-field button { margin-block:6px; }
+.ags-error,.ags [role=alert] { color:#852b19; }
+.ags [aria-invalid=true] { border-color:#852b19; }
+.ags dialog a { display:inline; }
+.ags dialog p { white-space:pre-wrap; }
+.ags dl {grid-template-columns:1fr}
+.ags-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

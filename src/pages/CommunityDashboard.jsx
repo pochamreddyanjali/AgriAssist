@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
+import "./CropManagement.css";
 
 
 const styles = {
@@ -9,6 +11,12 @@ const styles = {
         padding: "34px 20px 100px",
         fontFamily: "Inter, Segoe UI, Arial, sans-serif",
         color: "#243328",
+    },
+
+    dashboardNav: {
+        maxWidth: "760px",
+        margin: "0 auto 12px",
+        textAlign: "left",
     },
 
     heading: {
@@ -1658,6 +1666,9 @@ const handleUpdateComment = async (commentId) => {
 
     return (
         <div style={styles.page}>
+            <nav style={styles.dashboardNav} aria-label="Community navigation">
+                <Link to="/dashboard" className="crop-back">← Dashboard</Link>
+            </nav>
 
             <style>
                 {`

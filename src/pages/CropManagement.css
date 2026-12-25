@@ -68,7 +68,7 @@
 
 .crop-back,
 .crop-text-button {
-  color: var(--crop-green);
+  color: var(--crop-green, #1b5e3f);
   font: inherit;
   font-weight: 700;
   text-decoration: none;
@@ -76,7 +76,7 @@
 
 .crop-back:hover,
 .crop-text-button:hover {
-  color: var(--crop-green-dark);
+  color: var(--crop-green-dark, #13442d);
 }
 
 .crop-text-button {
